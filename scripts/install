@@ -1,0 +1,21 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Installing Dory..."
+install_dory
+
+ynh_script_progression "Configuring Dory..."
+auth_secret=$(ynh_string_random --length=64)
+encryption_key=$(openssl rand -base64 32)
+ynh_app_setting_set --key=auth_secret --value="$auth_secret"
+ynh_app_setting_set --key=encryption_key --value="$encryption_key"
+configure_dory
+
+ynh_config_add_nginx
+ynh_config_add_systemd
+yunohost service add "$app" --description="Dory database workbench"
+
+ynh_script_progression "Starting Dory..."
+ynh_systemctl --service="$app" --action=start --wait_until="Ready in"

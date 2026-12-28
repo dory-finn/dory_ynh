@@ -1,0 +1,17 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Stopping Dory..."
+ynh_systemctl --service="$app" --action=stop
+
+ynh_script_progression "Updating Dory..."
+install_dory
+configure_dory
+ynh_config_add_nginx
+ynh_config_add_systemd
+yunohost service add "$app" --description="Dory database workbench"
+
+ynh_script_progression "Starting Dory..."
+ynh_systemctl --service="$app" --action=start --wait_until="Ready in"

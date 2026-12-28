@@ -1,0 +1,10 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Updating the Dory login origin and NGINX configuration..."
+ynh_systemctl --service="$app" --action=stop
+configure_dory
+ynh_config_change_url_nginx
+ynh_systemctl --service="$app" --action=start --wait_until="Ready in"

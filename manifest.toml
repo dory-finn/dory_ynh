@@ -1,0 +1,63 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "dory"
+name = "Dory"
+description.en = "Database workbench for exploring schemas, editing SQL and inspecting query results"
+description.fr = "Atelier de bases de données pour explorer les schémas et exécuter des requêtes SQL"
+
+version = "0.43.1~ynh1"
+maintainers = ["dory-finn"]
+
+[upstream]
+license = "Apache-2.0"
+website = "https://getdory.dev"
+admindoc = "https://www.getdory.dev/docs/deploy/self-hosting"
+code = "https://github.com/dorylab/dory"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = ["amd64", "arm64"]
+multi_instance = true
+ldap = false
+sso = false
+disk = "2G"
+ram.build = "512M"
+ram.runtime = "1G"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    [install.init_main_permission]
+    type = "group"
+    default = "admins"
+
+[resources]
+    [resources.sources.main]
+    # The Docker extractor takes a per-architecture manifest digest as its reference.
+    format = "docker"
+    prefetch = false
+    amd64.url = "dorylab/dory:sha256:c38626064df26581103d1d30f596524c2fa8f52a5b3e45b4c5921991d85e3fd8"
+    amd64.sha256 = "c38626064df26581103d1d30f596524c2fa8f52a5b3e45b4c5921991d85e3fd8"
+    arm64.url = "dorylab/dory:sha256:a959f7c1831d06861120a935b16d307382bfb13463f4bcae2fcd6db6075b2e81"
+    arm64.sha256 = "a959f7c1831d06861120a935b16d307382bfb13463f4bcae2fcd6db6075b2e81"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+    owner = "root:rwx"
+    group = "__APP__:rx"
+
+    [resources.data_dir]
+    subdirs = ["local-files"]
+
+    [resources.permissions]
+    main.url = "/"
+
+    [resources.ports]
+
+    [resources.apt]
+    packages = "libstdc++6, ca-certificates, openssl"

@@ -1,0 +1,28 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Restoring Dory and its data..."
+ynh_restore "$install_dir"
+chown root:"$app" "$install_dir"
+chown -R root:"$app" "$install_dir/app" "$install_dir/node"
+chown root:root "$install_dir/dory.env"
+chmod 600 "$install_dir/dory.env"
+ynh_restore "$data_dir/local-files"
+snapshot=$(mktemp -d "$data_dir/.restore.XXXXXX")
+tar -C "$snapshot" -xf ./pglite.tar
+test -s "$snapshot/pglite/PG_VERSION"
+if [ -d "$data_dir/pglite" ]; then
+    ynh_safe_rm "$data_dir/pglite"
+fi
+mv "$snapshot/pglite" "$data_dir/pglite"
+rmdir "$snapshot"
+chown -R "$app:$app" "$data_dir"
+
+ynh_script_progression "Restoring the system configuration..."
+ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_restore "/etc/systemd/system/$app.service"
+systemctl enable "$app.service" --quiet
+yunohost service add "$app" --description="Dory database workbench"
+ynh_systemctl --service="$app" --action=start --wait_until="Ready in"
+ynh_systemctl --service=nginx --action=reload

@@ -1,0 +1,25 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+ynh_print_info "Declaring application and configuration files to back up..."
+ynh_backup "$install_dir"
+ynh_backup "$data_dir/local-files"
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_backup "/etc/systemd/system/$app.service"
+
+# ynh_backup defers copying files. Snapshot PGlite while there are no writers.
+ynh_print_info "Backing up the embedded database..."
+restart=false
+if systemctl is-active --quiet "$app"; then
+    ynh_systemctl --service="$app" --action=stop
+    restart=true
+fi
+status=0
+tar -C "$data_dir" -cf ./pglite.tar pglite || status=$?
+if $restart; then
+    ynh_systemctl --service="$app" --action=start --wait_until="Ready in"
+fi
+if [ "$status" -ne 0 ]; then
+    ynh_die "Could not back up the embedded database."
+fi
